@@ -450,3 +450,21 @@ def test_mail_falls_back_to_plain_text_without_html_template():
 
     assert message.alternatives == []
     assert "123456" in message.body
+
+
+@pytest.mark.django_db
+def test_signup_form_accepts_hyphen_and_underscore(settings):
+    """Логин из Яндекса часто вида voltov-tom — дефис и подчёркивание разрешены."""
+    settings.SIGNUP_MIN_SECONDS = 0
+    form = SignupFormAllAuth(
+        data={
+            "email": "hyphen@example.com",
+            "username": "tim-volt_2",
+            "password1": "strong-password-777",
+            "password2": "strong-password-777",
+            "consent": "on",
+            "form_started_at": sign_signup_timestamp(),
+        }
+    )
+
+    assert form.is_valid(), form.errors

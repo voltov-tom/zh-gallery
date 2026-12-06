@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 16:13+0400\n"
+"POT-Creation-Date: 2026-12-06 16:34+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -358,9 +358,6 @@ msgid "Add E-mail"
 msgstr "Добавить e-mail"
 
 #: templates/account/email/account_already_exists_message.html:6
-#| msgid ""
-#| "An account with this e-mail address already exists. Sign in with your password\n"
-#| "    or with VK / Yandex."
 msgid ""
 "An account with this e-mail address already exists. Sign in with your password\n"
 "    or with Yandex."
@@ -510,9 +507,6 @@ msgstr ""
 "паролем."
 
 #: templates/account/email/password_set_message.html:6
-#| msgid ""
-#| "A password has been set for your account. Now you can sign in with your e-mail\n"
-#| "    and password as well as with VK or Yandex."
 msgid ""
 "A password has been set for your account. Now you can sign in with your e-mail\n"
 "    and password, or with Yandex."
@@ -533,9 +527,6 @@ msgstr ""
 "аккаунта с ним на сайте нет."
 
 #: templates/account/email/unknown_account_message.html:10
-#| msgid ""
-#| "If you signed in with VK or Yandex, use the same button on the sign-in page.\n"
-#| "    Otherwise you can create an account."
 msgid ""
 "If you signed in with Yandex, use the same button on the sign-in page.\n"
 "    Otherwise you can create an account."
@@ -887,7 +878,6 @@ msgid "Create account"
 msgstr "Создать аккаунт"
 
 #: templates/socialaccount/snippets/provider_list.html:20
-#| msgid "Sign In"
 msgid "Sign in"
 msgstr "Вход"
 
@@ -900,9 +890,11 @@ msgstr "Войти через %(provider_name)s"
 msgid "User profiles"
 msgstr "Профили пользователей"
 
-#: userprofile/fields.py:18
-msgid "Username must be Alphanumeric"
-msgstr "Имя пользователя может содержать только латиницу и цифры"
+#: userprofile/fields.py:22
+msgid "Username may contain only Latin letters, digits, hyphen and underscore"
+msgstr ""
+"Имя пользователя может содержать только латиницу, цифры, дефис и "
+"подчёркивание"
 
 #: userprofile/forms.py:67
 msgid "Without consent we cannot create an account"
@@ -1002,6 +994,9 @@ msgstr "Вам понравилось"
 #: userprofile/templates/userprofile/parts/profile.html:91
 msgid "Total user's liked items"
 msgstr "Всего понравившихся работ"
+
+#~ msgid "Username must be Alphanumeric"
+#~ msgstr "Имя пользователя может содержать только латиницу и цифры"
 
 #~ msgid "VK"
 #~ msgstr "ВКонтакте"
