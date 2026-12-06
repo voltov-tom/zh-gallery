@@ -103,6 +103,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                # LANGUAGE_CODE для <html lang>: без него атрибут пустой
+                "django.template.context_processors.i18n",
                 "core.context_processors.site_context",
             ],
         },
@@ -218,7 +220,11 @@ SOCIALACCOUNT_FORMS = {"signup": "userprofile.forms.SocialSignupFormAllAuth"}
 # 1) honeypot-поле и минимальное время заполнения проверяются в форме;
 # 2) количество регистраций с одного IP ограничивает allauth (кэш — Redis).
 SIGNUP_MIN_SECONDS = env.int("SIGNUP_MIN_SECONDS", default=3)
-ACCOUNT_RATE_LIMITS = {"signup": env.str("SIGNUP_RATE_LIMIT", default="6/h/ip")}
+# allauth считает каждую отправку формы (в том числе с ошибками валидации),
+# поэтому 6/ч оказалось слишком тесно: человек с парой опечаток упирался в 429.
+# 30/ч отсекает ботов, а основную защиту дают honeypot, время заполнения
+# и обязательное подтверждение почты.
+ACCOUNT_RATE_LIMITS = {"signup": env.str("SIGNUP_RATE_LIMIT", default="30/h/ip")}
 
 
 # ---------------------------------------------------------------------------

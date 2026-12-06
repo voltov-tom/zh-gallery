@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+
+{% load i18n %}
+
+{% block title %}{% trans "Too many requests" %} — Zh-gallery{% endblock title %}
+
+{% block content %}
+    <div class="column is-6 is-offset-3">
+        <h1 class="subtitle has-text-centered">{% trans "Too many requests" %}</h1>
+
+        <p class="auth-notice">
+            {% trans "You have sent too many requests in a short time. Please wait a few minutes and try again." %}
+        </p>
+
+        <div class="auth-actions">
+            <a class="button primaryAction" href="{% url 'frontpage_view' %}">{% trans "Back to the gallery" %}</a>
+        </div>
+    </div>
+{% endblock content %}

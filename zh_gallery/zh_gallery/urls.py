@@ -8,11 +8,13 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 
+from core.views import misc
 from core.views.media import media_file
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
+    path("favicon.ico", misc.favicon, name="favicon"),
     path("accounts/", include("allauth.urls")),
     path("", include("userprofile.urls")),
     path("", include("core.urls")),

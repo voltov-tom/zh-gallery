@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{% static 'core/css/components.css' %}">
     <link rel="stylesheet" href="{% static 'core/css/auth.css' %}">
     <link rel="icon" href="{% static 'core/images/favicon.png' %}" type="image/png">
+    <link rel="apple-touch-icon" href="{% static 'core/images/logo.png' %}">
 
     {# Иконки лежат локально: сторонний CDN — это чужой код на каждой странице #}
     <script type="module" src="{% static 'core/vendor/ionicons/ionicons.esm.js' %}"></script>
@@ -134,7 +135,7 @@
     </div>
 </footer>
 
-<button type="button" id="topButton" title="Go to top">
+<button type="button" id="topButton" title="{% trans 'Go to top' %}" aria-label="{% trans 'Go to top' %}">
     <ion-icon name="arrow-up-outline"></ion-icon>
 </button>
 

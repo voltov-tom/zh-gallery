@@ -417,3 +417,11 @@ def test_media_detail_has_prev_next_navigation(client, subcategory, media_item):
     assert f'href="{later.get_absolute_url()}"' in content
     # «Апрель» идёт первой в алфавитном порядке
     assert "1 / 2" in content
+
+
+def test_favicon_redirects_to_static_icon(client):
+    """Браузеры запрашивают /favicon.ico сами — отдаём 301 на нашу иконку."""
+    response = client.get("/favicon.ico")
+
+    assert response.status_code == 301
+    assert response["Location"].endswith(".png")

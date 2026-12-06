@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 16:34+0400\n"
+"POT-Creation-Date: 2026-12-06 17:05+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -108,7 +108,7 @@ msgstr "Текст"
 msgid "date added"
 msgstr "Дата добавления"
 
-#: core/models.py:262 core/templates/core/frontpage.html:36
+#: core/models.py:262 core/templates/core/frontpage.html:38
 #: core/templates/core/media_item_detail.html:97
 #: userprofile/templates/userprofile/parts/profile.html:52
 msgid "edited"
@@ -188,25 +188,33 @@ msgstr "Политика конфиденциальности"
 msgid "Social links"
 msgstr "Соцсети"
 
+#: core/templates/core/base.html:137
+msgid "Go to top"
+msgstr "Наверх"
+
 #: core/templates/core/category_detail.html:14
 msgid "This category is empty"
 msgstr "В этой категории пока пусто"
 
-#: core/templates/core/frontpage.html:15
+#: core/templates/core/frontpage.html:5
+msgid "zh-gallery — art gallery"
+msgstr "zh-gallery — галерея работ"
+
+#: core/templates/core/frontpage.html:17
 msgid "Last added comments"
 msgstr "Недавние комментарии"
 
-#: core/templates/core/frontpage.html:47
+#: core/templates/core/frontpage.html:49
 #: core/templates/core/media_item_detail.html:102
 #: userprofile/templates/userprofile/parts/profile.html:85
 msgid "No comments yet"
 msgstr "Комментариев пока нет"
 
-#: core/templates/core/frontpage.html:52
+#: core/templates/core/frontpage.html:54
 msgid "Last liked items"
 msgstr "Недавние лайки"
 
-#: core/templates/core/frontpage.html:57
+#: core/templates/core/frontpage.html:59
 #: userprofile/templates/userprofile/parts/profile.html:98
 msgid "No likes yet"
 msgstr "Лайков пока нет"
@@ -290,6 +298,22 @@ msgstr "нет фото"
 #: core/templates/core/subcategory_detail.html:14
 msgid "Nothing here yet"
 msgstr "Здесь пока ничего нет"
+
+#: templates/429.html:5 templates/429.html:9
+msgid "Too many requests"
+msgstr "Слишком много запросов"
+
+#: templates/429.html:12
+msgid ""
+"You have sent too many requests in a short time. Please wait a few minutes "
+"and try again."
+msgstr ""
+"Вы отправили слишком много запросов за короткое время. Подождите несколько "
+"минут и попробуйте снова."
+
+#: templates/429.html:16
+msgid "Back to the gallery"
+msgstr "Вернуться в галерею"
 
 #: templates/account/account_inactive.html:7
 #: templates/account/account_inactive.html:11
@@ -890,7 +914,11 @@ msgstr "Войти через %(provider_name)s"
 msgid "User profiles"
 msgstr "Профили пользователей"
 
-#: userprofile/fields.py:22
+#: userprofile/fields.py:35
+msgid "This username is reserved. Please choose another one."
+msgstr "Это имя пользователя зарезервировано. Выберите другое."
+
+#: userprofile/fields.py:52
 msgid "Username may contain only Latin letters, digits, hyphen and underscore"
 msgstr ""
 "Имя пользователя может содержать только латиницу, цифры, дефис и "

@@ -468,3 +468,39 @@ def test_signup_form_accepts_hyphen_and_underscore(settings):
     )
 
     assert form.is_valid(), form.errors
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("username", ["login", "Email", "my-account", "3rdparty"])
+def test_signup_rejects_reserved_username(settings, username):
+    """Логин вроде `login` перекрыл бы страницу входа — его нельзя занимать."""
+    settings.SIGNUP_MIN_SECONDS = 0
+    form = SignupFormAllAuth(
+        data={
+            "email": "reserved@example.com",
+            "username": username,
+            "password1": "strong-password-777",
+            "password2": "strong-password-777",
+            "consent": "on",
+            "form_started_at": sign_signup_timestamp(),
+        }
+    )
+
+    assert not form.is_valid()
+    assert "username" in form.errors
+
+
+@pytest.mark.django_db
+def test_signup_rate_limit_returns_styled_page(client, settings):
+    """При срабатывании лимита показываем свою страницу, а не голый HTML allauth."""
+    settings.ACCOUNT_RATE_LIMITS = {"signup": "2/h/ip"}
+    from django.core.cache import cache
+
+    cache.clear()
+    client.post(reverse("account_signup"), {})
+    client.post(reverse("account_signup"), {})
+    response = client.post(reverse("account_signup"), {})
+
+    assert response.status_code == 429
+    assert "Слишком много запросов".encode() in response.content
+    assert b"auth-page" in response.content
