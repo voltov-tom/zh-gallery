@@ -1,0 +1,12 @@
+{% extends "account/email/base_message.html" %}
+{% load i18n %}
+
+{% block content %}
+<p style="margin:0 0 12px;">
+    {% blocktrans with deleted_email=deleted_email %}The e-mail address
+    <b>{{ deleted_email }}</b> is no longer linked to your account.{% endblocktrans %}
+</p>
+<p style="margin:0 0 12px;">
+    {% blocktrans %}If it was not you, sign in and add the address again, then write to us.{% endblocktrans %}
+</p>
+{% endblock %}

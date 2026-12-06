@@ -3,15 +3,54 @@
 from __future__ import annotations
 
 import pathlib
+import time
+from types import SimpleNamespace
 
 import pytest
 from allauth.account.adapter import get_adapter
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
+from django.core import signing
+from django.test import RequestFactory
 from django.urls import reverse
 
 from core.adapters import AccountAdapter
-from userprofile.forms import LoginFormAllAuth, SignupFormAllAuth
+from userprofile.forms import (
+    SIGNUP_TIMESTAMP_SALT,
+    LoginFormAllAuth,
+    SignupFormAllAuth,
+    SocialSignupFormAllAuth,
+    save_consent,
+    sign_signup_timestamp,
+)
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    """Лимит регистраций allauth хранит в кэше — между тестами его надо сбрасывать."""
+    from django.core.cache import cache
+
+    cache.clear()
+
+
+def signup_payload(client, **overrides):
+    """Поля формы регистрации вместе с подписанной меткой времени.
+
+    Живой пользователь получает поле ``form_started_at`` вместе с формой;
+    в тестах без него сработала бы защита «форма отправлена слишком быстро».
+    """
+    response = client.get(reverse("account_signup"))
+    payload = {
+        "email": "new@example.com",
+        "username": "newuser",
+        "password1": "strong-password-777",
+        "password2": "strong-password-777",
+        "consent": "on",
+        "form_started_at": response.context["form"]["form_started_at"].value(),
+    }
+    payload.update(overrides)
+    return payload
 
 
 def test_custom_adapter_is_configured():
@@ -25,17 +64,10 @@ def test_custom_forms_are_wired():
 
 
 @pytest.mark.django_db
-def test_signup_sends_html_confirmation_email(client, mailoutbox):
-    response = client.post(
-        reverse("account_signup"),
-        {
-            "email": "new@example.com",
-            "username": "newuser",
-            "password1": "strong-password-777",
-            "password2": "strong-password-777",
-            "consent": "on",
-        },
-    )
+def test_signup_sends_html_confirmation_email(client, mailoutbox, settings):
+    settings.SIGNUP_MIN_SECONDS = 0
+
+    response = client.post(reverse("account_signup"), signup_payload(client))
 
     assert response.status_code == 302
     assert len(mailoutbox) == 1
@@ -47,7 +79,8 @@ def test_signup_sends_html_confirmation_email(client, mailoutbox):
 
 
 @pytest.mark.django_db
-def test_signup_form_rejects_cyrillic_username():
+def test_signup_form_rejects_cyrillic_username(settings):
+    settings.SIGNUP_MIN_SECONDS = 0
     form = SignupFormAllAuth(
         data={
             "email": "user@example.com",
@@ -55,6 +88,7 @@ def test_signup_form_rejects_cyrillic_username():
             "password1": "strong-password-777",
             "password2": "strong-password-777",
             "consent": "on",
+            "form_started_at": sign_signup_timestamp(),
         }
     )
 
@@ -102,14 +136,11 @@ def social_apps(db):
     from django.contrib.sites.models import Site
 
     site = Site.objects.get(pk=settings.SITE_ID)
-    apps = []
-    for provider, name in (("vk", "VK"), ("mailru", "Mail.ru")):
-        app = SocialApp.objects.create(
-            provider=provider, name=name, client_id=f"{provider}-id", secret="test-secret"
-        )
-        app.sites.add(site)
-        apps.append(app)
-    return apps
+    app = SocialApp.objects.create(
+        provider="yandex", name="Yandex", client_id="yandex-id", secret="test-secret"
+    )
+    app.sites.add(site)
+    return [app]
 
 
 @pytest.mark.django_db
@@ -117,12 +148,12 @@ def test_login_page_uses_local_provider_icons(client, social_apps):
     response = client.get(reverse("account_login"))
     content = response.content
 
-    assert b"core/images/social/vk.svg" in content
-    assert b"core/images/social/mailru.svg" in content
+    assert b"core/images/social/yandex.svg" in content
     assert b"upload.wikimedia.org" not in content
-    # Google больше не подключён как провайдер входа
+    # кроме Яндекса провайдеров нет
     assert b"socialaccount_provider google" not in content
-    assert b"core/images/social/google.svg" not in content
+    assert b"socialaccount_provider vk" not in content
+    assert b"socialaccount_provider mailru" not in content
 
 
 def test_provider_button_has_russian_translation():
@@ -130,28 +161,27 @@ def test_provider_button_has_russian_translation():
     po = pathlib.Path(settings.BASE_DIR) / "locale/ru/LC_MESSAGES/django.po"
 
     content = po.read_text()
-    assert 'msgid "Continue with %(provider_name)s"' in content
-    assert 'msgstr "Продолжить с %(provider_name)s"' in content
+    assert 'msgid "Sign in with %(provider_name)s"' in content
+    assert 'msgstr "Войти через %(provider_name)s"' in content
 
 
-def test_google_provider_is_not_installed():
+def test_only_russian_providers_are_installed():
     assert "allauth.socialaccount.providers.google" not in settings.INSTALLED_APPS
-    assert "vk" in settings.SOCIALACCOUNT_PROVIDERS
-    assert "mailru" in settings.SOCIALACCOUNT_PROVIDERS
+    assert "allauth.socialaccount.providers.mailru" not in settings.INSTALLED_APPS
+    assert "allauth.socialaccount.providers.vk" not in settings.INSTALLED_APPS
+    assert "allauth.socialaccount.providers.yandex" in settings.INSTALLED_APPS
+    assert list(settings.SOCIALACCOUNT_PROVIDERS) == ["yandex"]
 
 
 @pytest.mark.django_db
-def test_signup_requires_personal_data_consent(client):
+def test_signup_requires_personal_data_consent(client, settings):
     """Без согласия на обработку ПДн (ст. 9 152-ФЗ) аккаунт не создаётся."""
-    response = client.post(
-        reverse("account_signup"),
-        {
-            "email": "no-consent@example.com",
-            "username": "noconsent",
-            "password1": "strong-password-777",
-            "password2": "strong-password-777",
-        },
-    )
+    settings.SIGNUP_MIN_SECONDS = 0
+
+    payload = signup_payload(client, email="no-consent@example.com", username="noconsent")
+    payload.pop("consent")
+
+    response = client.post(reverse("account_signup"), payload)
 
     assert response.status_code == 200
     assert get_user_model().objects.filter(username="noconsent").exists() is False
@@ -161,16 +191,11 @@ def test_signup_requires_personal_data_consent(client):
 @pytest.mark.django_db
 def test_signup_stores_consent_record(client, settings):
     settings.PRIVACY_POLICY_VERSION = "2026-11-02"
+    settings.SIGNUP_MIN_SECONDS = 0
 
     client.post(
         reverse("account_signup"),
-        {
-            "email": "consented@example.com",
-            "username": "consented",
-            "password1": "strong-password-777",
-            "password2": "strong-password-777",
-            "consent": "on",
-        },
+        signup_payload(client, email="consented@example.com", username="consented"),
     )
 
     from userprofile.models import PersonalDataConsent
@@ -237,3 +262,191 @@ def test_signup_is_open_by_default(client):
     page = client.get(reverse("account_login"))
 
     assert b"/accounts/signup/" in page.content
+
+
+@pytest.mark.django_db
+def test_signup_rejects_honeypot(client, settings):
+    """Бот заполняет спрятанное поле — аккаунт не создаётся."""
+    settings.SIGNUP_MIN_SECONDS = 0
+
+    response = client.post(
+        reverse("account_signup"),
+        signup_payload(
+            client,
+            email="honeypot@example.com",
+            username="honeypot",
+            website="https://spam.example",
+        ),
+    )
+
+    assert response.status_code == 200
+    assert get_user_model().objects.filter(username="honeypot").exists() is False
+    assert b"auth-alert" in response.content
+
+
+@pytest.mark.django_db
+def test_signup_rejects_too_fast_submission(client, settings):
+    """Мгновенная отправка формы — тоже признак бота."""
+    settings.SIGNUP_MIN_SECONDS = 60
+
+    response = client.post(
+        reverse("account_signup"),
+        signup_payload(client, email="too-fast@example.com", username="toofast"),
+    )
+
+    assert response.status_code == 200
+    assert get_user_model().objects.filter(username="toofast").exists() is False
+
+
+@pytest.mark.django_db
+def test_signup_rejects_forged_or_expired_timestamp(client, settings):
+    settings.SIGNUP_MIN_SECONDS = 0
+
+    forged = client.post(
+        reverse("account_signup"),
+        signup_payload(
+            client,
+            email="forged@example.com",
+            username="forged",
+            form_started_at="forged-timestamp",
+        ),
+    )
+    expired = client.post(
+        reverse("account_signup"),
+        signup_payload(
+            client,
+            email="expired@example.com",
+            username="expired",
+            form_started_at=signing.dumps(time.time() - 60 * 60 * 5, salt=SIGNUP_TIMESTAMP_SALT),
+        ),
+    )
+
+    assert forged.status_code == 200
+    assert expired.status_code == 200
+    assert get_user_model().objects.filter(username="forged").exists() is False
+    assert get_user_model().objects.filter(username="expired").exists() is False
+
+
+def test_social_signup_form_requires_consent():
+    """Соцрегистрация идёт через свою форму — согласие нужно и там."""
+    assert settings.SOCIALACCOUNT_AUTO_SIGNUP is False
+    assert settings.SOCIALACCOUNT_FORMS["signup"] == "userprofile.forms.SocialSignupFormAllAuth"
+
+    form = SocialSignupFormAllAuth(
+        sociallogin=SimpleNamespace(user=User(), email_addresses=[]),
+    )
+
+    assert "consent" in form.fields
+    assert form.fields["consent"].required is True
+
+
+@pytest.mark.django_db
+def test_save_consent_records_policy_and_request_metadata(settings):
+    from userprofile.models import PersonalDataConsent
+
+    settings.PRIVACY_POLICY_VERSION = "2026-12-06"
+    request = RequestFactory().post("/", HTTP_USER_AGENT="pytest-agent")
+    user = User.objects.create_user("consented2", "c2@example.com", "pass-12345")
+
+    save_consent(user, request)
+
+    consent = PersonalDataConsent.objects.get(user=user)
+    assert consent.policy_version == "2026-12-06"
+    assert consent.user_agent == "pytest-agent"
+    assert consent.ip_address == "127.0.0.1"
+
+
+@pytest.mark.django_db
+def test_social_signup_page_shows_provider_and_consent(client):
+    from django.template.loader import render_to_string
+
+    form = SocialSignupFormAllAuth(
+        sociallogin=SimpleNamespace(user=User(), email_addresses=[]),
+    )
+    account = SimpleNamespace(get_provider=lambda: SimpleNamespace(id="yandex"))
+    request = RequestFactory().get("/accounts/yandex/login/")
+
+    html = render_to_string(
+        "socialaccount/signup.html",
+        {"form": form, "account": account, "process": "login"},
+        request=request,
+    )
+
+    assert "auth-checkbox--consent" in html
+    assert "Яндекс" in html
+    assert "core/css/auth.css" in html
+
+
+@pytest.mark.django_db
+def test_social_login_page_shows_provider_in_russian(client, social_apps):
+    response = client.get(reverse("yandex_login"))
+
+    assert response.status_code == 200
+    assert "Яндекс".encode() in response.content
+    assert b"csrfmiddlewaretoken" in response.content
+
+
+@pytest.mark.django_db
+def test_connections_page_lists_available_providers(client, user, social_apps):
+    client.force_login(user)
+
+    response = client.get(reverse("socialaccount_connections"))
+
+    assert response.status_code == 200
+    content = response.content
+    assert "Яндекс".encode() in content
+    assert b"auth-notice" in content
+
+
+@pytest.mark.django_db
+def test_signup_page_has_honeypot_and_timestamp(client):
+    content = client.get(reverse("account_signup")).content
+
+    assert b"auth-hp" in content
+    assert b"auth-honeypot" in content
+    assert b"form_started_at" in content
+
+
+@pytest.mark.django_db
+def test_password_reset_for_unknown_email_sends_branded_letter(client, mailoutbox):
+    """Раньше отсутствие unknown_account_*.html давало 500 на сбросе пароля."""
+    response = client.post(reverse("account_reset_password"), {"email": "nobody@example.com"})
+
+    assert response.status_code == 302
+    assert len(mailoutbox) == 1
+    message = mailoutbox[0]
+    assert message.alternatives, "письмо должно быть в HTML"
+    assert "Восстановление пароля" in message.subject
+
+
+@pytest.mark.django_db
+def test_password_change_sends_notification(client, user, mailoutbox):
+    client.force_login(user)
+
+    response = client.post(
+        reverse("account_change_password"),
+        {
+            "oldpassword": "secret-12345",
+            "password1": "new-strong-password-777",
+            "password2": "new-strong-password-777",
+        },
+    )
+
+    assert response.status_code == 302
+    assert len(mailoutbox) == 1
+    assert mailoutbox[0].alternatives
+    assert "Пароль изменён" in mailoutbox[0].subject
+
+
+@pytest.mark.django_db
+def test_mail_falls_back_to_plain_text_without_html_template():
+    """Если HTML-шаблона письма нет, уходит текстовая версия, а не 500."""
+    adapter = get_adapter()
+    adapter.request = RequestFactory().get("/")
+
+    message = adapter.render_mail(
+        "account/email/login_code", "user@example.com", {"code": "123456"}
+    )
+
+    assert message.alternatives == []
+    assert "123456" in message.body

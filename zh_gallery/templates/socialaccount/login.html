@@ -1,24 +1,38 @@
 {% extends "core/base.html" %}
+
 {% load i18n socialaccount %}
 
 {% block title %}{% trans "Sign In" %} — Zh-gallery{% endblock title %}
 
 {% block content %}
     <div class="column is-6 is-offset-3">
-        {% if process == "connect" %}
-            <h1>{% blocktrans with provider.name as provider %}Connect {{ provider }}{% endblocktrans %}</h1>
-            <p>{% blocktrans with provider.name as provider %}You are about to connect a new third party account from {{ provider }}.{% endblocktrans %}</p>
-        {% else %}
-            <h1>{% blocktrans with provider.name as provider %}Sign In Via {{ provider }}{% endblocktrans %}</h1>
-            <p>{% blocktrans with provider.name as provider %}You are about to sign in using a third party account from {{ provider }}.{% endblocktrans %}</p>
-        {% endif %}
+        {% trans "Yandex" as provider_name %}
 
-        <div class="auth-actions">
-            <form method="post">
-                {% csrf_token %}
-                <button class="button is-info" type="submit">{% trans "Continue" %}</button>
-            </form>
-            <a class="button is-info is-light" href="{% url 'frontpage_view' %}">{% trans "Cancel" %}</a>
-        </div>
+        <h1 class="subtitle has-text-centered">
+            {% if process == "connect" %}
+                {% blocktrans with provider_name=provider_name %}Connect {{ provider_name }}{% endblocktrans %}
+            {% else %}
+                {% blocktrans with provider_name=provider_name %}Sign In Via {{ provider_name }}{% endblocktrans %}
+            {% endif %}
+        </h1>
+
+        <p class="auth-notice">
+            {% if process == "connect" %}
+                {% blocktrans with provider_name=provider_name %}You are about to connect your {{ provider_name }}
+                account to this profile. After that you can sign in with it.{% endblocktrans %}
+            {% else %}
+                {% blocktrans with provider_name=provider_name %}You are about to sign in with your {{ provider_name }}
+                account. We receive your name, account identifier and, if the service shares it,
+                your e-mail address.{% endblocktrans %}
+            {% endif %}
+        </p>
+
+        <form class="auth-form" method="post">
+            {% csrf_token %}
+            <div class="auth-actions">
+                <button class="button primaryAction" type="submit">{% trans "Continue" %}</button>
+                <a class="button secondaryAction" href="{% url 'frontpage_view' %}">{% trans "Cancel" %}</a>
+            </div>
+        </form>
     </div>
 {% endblock content %}

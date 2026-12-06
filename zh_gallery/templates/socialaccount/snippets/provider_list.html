@@ -13,20 +13,19 @@
             </li>
         {% endfor %}
     {% else %}
+        {% if provider.id == "yandex" %}
+            {% trans "Yandex" as provider_display %}
+            {% static 'core/images/social/yandex.svg' as provider_icon %}
+        {% else %}
+            {% trans "Sign in" as provider_display %}
+        {% endif %}
         <li>
-            <a class="auth-provider socialaccount_provider {{ provider.id }}" title="{{ provider.name }}"
+            <a class="auth-provider socialaccount_provider {{ provider.id }}" title="{{ provider_display }}"
                href="{% provider_login_url provider.id process=process scope=scope auth_params=auth_params %}">
-                {% if provider.id == "vk" %}
-                    <img class="auth-provider__icon" src="{% static 'core/images/social/vk.svg' %}"
-                         alt="" width="20" height="20">
-                {% elif provider.id == "mailru" %}
-                    <img class="auth-provider__icon" src="{% static 'core/images/social/mailru.svg' %}"
-                         alt="" width="20" height="20">
-                {% elif provider.id == "google" %}
-                    <img class="auth-provider__icon" src="{% static 'core/images/social/google.svg' %}"
-                         alt="" width="20" height="20">
+                {% if provider_icon %}
+                    <img class="auth-provider__icon" src="{{ provider_icon }}" alt="" width="20" height="20">
                 {% endif %}
-                <span>{% blocktrans with provider_name=provider.name %}Continue with {{ provider_name }}{% endblocktrans %}</span>
+                <span>{% blocktrans with provider_name=provider_display %}Sign in with {{ provider_name }}{% endblocktrans %}</span>
             </a>
         </li>
     {% endif %}

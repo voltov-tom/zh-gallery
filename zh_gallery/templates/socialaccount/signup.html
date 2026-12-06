@@ -2,22 +2,75 @@
 
 {% load i18n %}
 
-{% block head_title %}{% trans "Signup" %}{% endblock %}
+{% block title %}{% trans "Sign Up" %} — Zh-gallery{% endblock title %}
 
 {% block content %}
-<div class="column is-6 is-offset-3">
-    <h1 class="subtitle has-text-centered">{% trans "Sign Up" %}</h1>
+    <div class="column is-6 is-offset-3">
+        <h1 class="subtitle has-text-centered">{% trans "Sign Up" %}</h1>
 
-<p>{% blocktrans with provider_name=account.get_provider.name site_name=site.name %}You are about to use your {{provider_name}} account to login to
-{{site_name}}. As a final step, please complete the following form:{% endblocktrans %}</p>
+        {% trans "Yandex" as provider_name %}
 
-<form class="signup" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
-  {% csrf_token %}
-  {{ form.as_p }}
-  {% if redirect_field_value %}
-  <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
-  {% endif %}
-  <button type="submit">{% trans "Sign Up" %} &raquo;</button>
-</form>
-</div>
-{% endblock %}
+        <p class="auth-notice">
+            {% blocktrans %}You are signing up with {{ provider_name }}. We receive your name,
+            account identifier and, if the service shares it, your e-mail address. The service
+            never shares your password with us.{% endblocktrans %}
+        </p>
+
+        <form class="signup auth-form" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
+            {% csrf_token %}
+
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="auth-alert" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form.visible_fields %}
+                {% if field.name == "consent" %}
+                    <div class="auth-checkbox auth-checkbox--consent">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}">
+                            {% trans "I agree to the processing of personal data" %}
+                            (<a href="{% url 'privacy_policy_view' %}" target="_blank"
+                                rel="noopener">{% trans "Privacy Policy" %}</a>)
+                        </label>
+                    </div>
+                    {% for error in field.errors %}
+                        <p class="auth-field__error">{{ error }}</p>
+                    {% endfor %}
+                {% elif field.field.widget.input_type == "checkbox" %}
+                    <div class="auth-checkbox">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    </div>
+                {% else %}
+                    <div class="auth-field">
+                        <label class="auth-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="auth-field__help">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <p class="auth-field__error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+            {% endif %}
+
+            <div class="auth-actions">
+                <button class="button primaryAction" type="submit">{% trans "Create account" %}</button>
+            </div>
+        </form>
+
+        <p class="auth-footer-hint">
+            {% url 'account_login' as login_url %}
+            {% blocktrans %}Already have an account? Then please <a href="{{ login_url }}">sign in</a>.{% endblocktrans %}
+        </p>
+    </div>
+{% endblock content %}

@@ -1,0 +1,12 @@
+{% extends "account/email/base_message.html" %}
+{% load i18n %}
+
+{% block content %}
+<p style="margin:0 0 12px;">
+    {% blocktrans with provider_name=provider.name %}Your {{ provider_name }} account is now
+    connected to the profile on zh-gallery. You can sign in with it.{% endblocktrans %}
+</p>
+<p style="margin:0 0 12px;">
+    {% blocktrans %}If it was not you, disconnect it in your account settings and write to us.{% endblocktrans %}
+</p>
+{% endblock %}

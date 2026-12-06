@@ -66,8 +66,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.vk",
-    "allauth.socialaccount.providers.mailru",
+    "allauth.socialaccount.providers.yandex",
     # локальные
     "core",
     "userprofile",
@@ -160,7 +159,7 @@ SITE_ID = 1
 SITE_DOMAIN = env.str("SITE_DOMAIN", default="zh-gallery.ru")
 # Версия политики обработки ПДн: попадает в запись согласия.
 # При изменении текста политики поднимите и это значение.
-PRIVACY_POLICY_VERSION = env.str("PRIVACY_POLICY_VERSION", default="2026-11-02")
+PRIVACY_POLICY_VERSION = env.str("PRIVACY_POLICY_VERSION", default="2026-12-06")
 SITE_NAME = env.str("SITE_NAME", default="zh-gallery")
 # Номер счётчика Яндекс Метрики. Пусто — аналитика не подключается вообще.
 YANDEX_METRIKA_ID = env.str("YANDEX_METRIKA_ID", default="").strip()
@@ -176,6 +175,10 @@ ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 3
 ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = "/"
 ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = "/"
 ACCOUNT_USERNAME_MIN_LENGTH = 3
+# Уведомления о чувствительных действиях: смена пароля, адреса почты,
+# подключение и отключение провайдера входа. HTML-шаблоны для них есть
+# в templates/account/email и templates/socialaccount/email.
+ACCOUNT_EMAIL_NOTIFICATIONS = True
 # Кастомный адаптер: в проекте только HTML-шаблоны писем (*.html, без *.txt)
 ACCOUNT_ADAPTER = "core.adapters.AccountAdapter"
 ACCOUNT_FORMS = {
@@ -188,28 +191,34 @@ ACCOUNT_FORMS = {
     "reset_password_from_key": "userprofile.forms.ResetPasswordKeyFormAllAuth",
 }
 
-# Вход через российские сервисы. Учётные данные можно задать в .env
-# (APP-блок ниже) или создать SocialApp в админке — allauth поймёт оба варианта.
+# Вход через российские сервисы (данные не уходят за границу).
+# Учётные данные можно задать в .env (APP-блок ниже) или создать SocialApp
+# в админке — allauth поймёт оба варианта, но не одновременно: если ключи есть
+# и там, и там, allauth падает с MultipleObjectsReturned.
 SOCIALACCOUNT_PROVIDERS = {
-    "vk": {
-        "SCOPE": ["email"],
-        "AUTH_PARAMS": {"response_type": "code"},
-    },
-    "mailru": {
-        "SCOPE": ["email"],
+    "yandex": {
+        # login:email нужен для адреса почты, login:info — имя и логин
+        "SCOPE": ["login:info", "login:email"],
     },
 }
 
-if env.str("VK_CLIENT_ID", default=""):
-    SOCIALACCOUNT_PROVIDERS["vk"]["APP"] = {
-        "client_id": env.str("VK_CLIENT_ID"),
-        "secret": env.str("VK_SECRET", default=""),
+if env.str("YANDEX_CLIENT_ID", default=""):
+    SOCIALACCOUNT_PROVIDERS["yandex"]["APP"] = {
+        "client_id": env.str("YANDEX_CLIENT_ID"),
+        "secret": env.str("YANDEX_SECRET", default=""),
     }
-if env.str("MAILRU_CLIENT_ID", default=""):
-    SOCIALACCOUNT_PROVIDERS["mailru"]["APP"] = {
-        "client_id": env.str("MAILRU_CLIENT_ID"),
-        "secret": env.str("MAILRU_SECRET", default=""),
-    }
+
+# Соцрегистрация: форма показывается всегда, даже когда провайдер отдал
+# проверенный e-mail. На ней обязательный чекбокс согласия на обработку ПДн —
+# без него мы не можем записать согласие (152-ФЗ), а авторегистрация его обходит.
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_FORMS = {"signup": "userprofile.forms.SocialSignupFormAllAuth"}
+
+# --- защита от спам-регистраций -------------------------------------------
+# 1) honeypot-поле и минимальное время заполнения проверяются в форме;
+# 2) количество регистраций с одного IP ограничивает allauth (кэш — Redis).
+SIGNUP_MIN_SECONDS = env.int("SIGNUP_MIN_SECONDS", default=3)
+ACCOUNT_RATE_LIMITS = {"signup": env.str("SIGNUP_RATE_LIMIT", default="6/h/ip")}
 
 
 # ---------------------------------------------------------------------------

@@ -297,3 +297,78 @@
 .auth-page main .add_email .auth-field {
     margin-bottom: 0.875rem;
 }
+
+/* --- уведомление над формой (соцвход, связи аккаунтов) ---------------- */
+.auth-page main .auth-notice {
+    margin: 0 0 1.25rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--pink-line);
+    border-radius: var(--radius-control);
+    background: var(--pink-tint);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+}
+
+/* honeypot: поле уведено за экран, человек его не видит, бот заполняет */
+.auth-page main .auth-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* несколько провайдеров: между кнопками воздух */
+.auth-page main .auth-providers li + li {
+    margin-top: 0.5rem;
+}
+
+.auth-page main .auth-subtitle {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: #4a3541;
+}
+
+/* подключённые сторонние аккаунты */
+.auth-page main .connection-list {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.auth-page main .connection-row + .connection-row {
+    margin-top: 0.5rem;
+}
+
+.auth-page main .connection-label {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--pink-line);
+    border-radius: var(--radius-control);
+    background: #ffffff;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.auth-page main .connection-label:hover {
+    border-color: var(--pink);
+}
+
+.auth-page main .connection-name {
+    font-weight: 600;
+    color: #4a3541;
+}
+
+.auth-page main .connection-email {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    word-break: break-all;
+}
+
+.auth-page main .auth-empty {
+    color: var(--text-muted);
+}

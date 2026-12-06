@@ -11,14 +11,19 @@
         <form class="signup auth-form" id="signup_form" method="post" action="{% url 'account_signup' %}">
             {% csrf_token %}
 
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
             {% if form.non_field_errors %}
                 <div class="auth-alert" role="alert">
                     {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
                 </div>
             {% endif %}
 
-            {% for field in form %}
-                {% if field.name == "consent" %}
+            {% for field in form.visible_fields %}
+                {% if field.name == "website" %}
+                    {# honeypot: поле спрятано стилями, человек его не видит #}
+                    <div class="auth-hp" aria-hidden="true">{{ field }}</div>
+                {% elif field.name == "consent" %}
                     <div class="auth-checkbox auth-checkbox--consent">
                         {{ field }}
                         <label for="{{ field.id_for_label }}">
