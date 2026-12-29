@@ -144,11 +144,14 @@ def social_apps(db):
 
 
 @pytest.mark.django_db
-def test_login_page_uses_local_provider_icons(client, social_apps):
+def test_login_page_lists_yandex_without_icon(client, social_apps):
     response = client.get(reverse("account_login"))
     content = response.content
 
-    assert b"core/images/social/yandex.svg" in content
+    assert b"socialaccount_provider yandex" in content
+    # иконку «Я» убрали — кнопка текстовая, внешних картинок нет
+    assert b"core/images/social/yandex.svg" not in content
+    assert b"auth-provider__icon" not in content
     assert b"upload.wikimedia.org" not in content
     # кроме Яндекса провайдеров нет
     assert b"socialaccount_provider google" not in content

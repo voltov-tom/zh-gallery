@@ -185,11 +185,6 @@
     box-shadow: 0 8px 18px rgba(174, 115, 148, 0.14);
 }
 
-.auth-page main .auth-provider__icon {
-    width: 20px;
-    height: 20px;
-}
-
 .auth-page main .auth-divider {
     display: flex;
     align-items: center;

@@ -1,4 +1,4 @@
-{% load i18n static socialaccount %}
+{% load i18n socialaccount %}
 
 {% get_providers as socialaccount_providers %}
 
@@ -15,16 +15,12 @@
     {% else %}
         {% if provider.id == "yandex" %}
             {% trans "Yandex" as provider_display %}
-            {% static 'core/images/social/yandex.svg' as provider_icon %}
         {% else %}
             {% trans "Sign in" as provider_display %}
         {% endif %}
         <li>
             <a class="auth-provider socialaccount_provider {{ provider.id }}" title="{{ provider_display }}"
                href="{% provider_login_url provider.id process=process scope=scope auth_params=auth_params %}">
-                {% if provider_icon %}
-                    <img class="auth-provider__icon" src="{{ provider_icon }}" alt="" width="20" height="20">
-                {% endif %}
                 <span>{% if signup_mode %}{% blocktrans with provider_name=provider_display %}Sign up with {{ provider_name }}{% endblocktrans %}{% else %}{% blocktrans with provider_name=provider_display %}Sign in with {{ provider_name }}{% endblocktrans %}{% endif %}</span>
             </a>
         </li>
