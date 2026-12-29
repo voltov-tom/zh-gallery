@@ -185,6 +185,40 @@
     box-shadow: 0 8px 18px rgba(174, 115, 148, 0.14);
 }
 
+/* Официальная кнопка Яндекс ID: оформление задаёт сам SVG, от нас — только
+   убрать рамку/фон нашей кнопки и масштабировать пропорционально. */
+.auth-page main .auth-provider--yandex {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.auth-page main .auth-provider--yandex:hover {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.auth-page main .auth-provider--yandex:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 2px;
+}
+
+.auth-page main .auth-provider__yandex-image {
+    display: block;
+    width: 228px;
+    max-width: 100%;
+    height: auto;
+}
+
+.auth-page main .auth-hint {
+    margin: 0 0 1.25rem;
+    font-size: 0.875rem;
+    color: var(--text-soft);
+    text-align: center;
+}
+
 .auth-page main .auth-divider {
     display: flex;
     align-items: center;

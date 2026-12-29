@@ -12,11 +12,15 @@
         {% if socialaccount_providers %}
             <div class="auth-providers">
                 <ul class="socialaccount_providers">
-                    {% include "socialaccount/snippets/provider_list.html" with process="login" signup_mode=True %}
+                    {% include "socialaccount/snippets/provider_list.html" with process="login" %}
                 </ul>
             </div>
 
             <div class="auth-divider"><span>{% trans 'or' %}</span></div>
+
+            <p class="auth-hint">
+                {% trans "First visit? The Yandex button will create an account." %}
+            </p>
         {% endif %}
 
         <form class="signup auth-form" id="signup_form" method="post" action="{% url 'account_signup' %}">

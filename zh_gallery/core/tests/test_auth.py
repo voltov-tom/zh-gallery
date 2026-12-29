@@ -144,14 +144,14 @@ def social_apps(db):
 
 
 @pytest.mark.django_db
-def test_login_page_lists_yandex_without_icon(client, social_apps):
+def test_login_page_uses_official_yandex_button(client, social_apps):
     response = client.get(reverse("account_login"))
     content = response.content
 
     assert b"socialaccount_provider yandex" in content
-    # иконку «Я» убрали — кнопка текстовая, внешних картинок нет
-    assert b"core/images/social/yandex.svg" not in content
-    assert b"auth-provider__icon" not in content
+    # официальная кнопка «Войти с Яндекс ID» из документации, локальный SVG
+    assert b"core/images/social/yandex-login-ru.svg" in content
+    assert b"auth-provider--yandex" in content
     assert b"upload.wikimedia.org" not in content
     # кроме Яндекса провайдеров нет
     assert b"socialaccount_provider google" not in content
@@ -159,13 +159,22 @@ def test_login_page_lists_yandex_without_icon(client, social_apps):
     assert b"socialaccount_provider mailru" not in content
 
 
+@pytest.mark.django_db
+def test_english_login_page_uses_english_yandex_button(client, social_apps):
+    client.cookies["django_language"] = "en"
+
+    content = client.get(reverse("account_login")).content
+
+    assert b"core/images/social/yandex-login-en.svg" in content
+
+
 def test_provider_button_has_russian_translation():
     """В тестах .mo не собирается (он в .gitignore) — проверяем сам каталог."""
     po = pathlib.Path(settings.BASE_DIR) / "locale/ru/LC_MESSAGES/django.po"
 
     content = po.read_text()
-    assert 'msgid "Sign in with %(provider_name)s"' in content
-    assert 'msgstr "Войти через %(provider_name)s"' in content
+    assert 'msgid "Sign in with Yandex ID"' in content
+    assert 'msgstr "Войти с Яндекс ID"' in content
 
 
 def test_only_russian_providers_are_installed():
@@ -511,10 +520,10 @@ def test_signup_rate_limit_returns_styled_page(client, settings):
 
 @pytest.mark.django_db
 def test_signup_page_offers_yandex_signup(client, social_apps):
-    """На странице регистрации тоже должна быть кнопка Яндекса, а не только на входе."""
+    """На странице регистрации тоже есть официальная кнопка Яндекса и подсказка."""
     response = client.get(reverse("account_signup"))
 
     assert response.status_code == 200
     assert b"socialaccount_provider yandex" in response.content
-    assert "Зарегистрироваться через Яндекс".encode() in response.content
-    assert "Войти через Яндекс".encode() not in response.content
+    assert b"core/images/social/yandex-login-ru.svg" in response.content
+    assert "Кнопка Яндекса создаст аккаунт".encode() in response.content

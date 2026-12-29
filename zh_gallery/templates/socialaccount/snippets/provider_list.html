@@ -1,4 +1,4 @@
-{% load i18n socialaccount %}
+{% load i18n static socialaccount %}
 
 {% get_providers as socialaccount_providers %}
 
@@ -12,16 +12,30 @@
                 </a>
             </li>
         {% endfor %}
-    {% else %}
-        {% if provider.id == "yandex" %}
-            {% trans "Yandex" as provider_display %}
+    {% elif provider.id == "yandex" %}
+        {# Официальная кнопка «Войти с Яндекс ID» из документации buttons-design. #}
+        {# Цвет, текст, иконку и отступы менять нельзя — только масштаб пропорционально. #}
+        {% get_current_language as CURRENT_LANGUAGE %}
+        {% trans "Sign in with Yandex ID" as yandex_label %}
+        {% if CURRENT_LANGUAGE == "en" %}
+            {% static 'core/images/social/yandex-login-en.svg' as yandex_button %}
         {% else %}
-            {% trans "Sign in" as provider_display %}
+            {% static 'core/images/social/yandex-login-ru.svg' as yandex_button %}
         {% endif %}
+        <li>
+            <a class="auth-provider auth-provider--yandex socialaccount_provider {{ provider.id }}"
+               title="{{ yandex_label }}"
+               href="{% provider_login_url provider.id process=process scope=scope auth_params=auth_params %}">
+                <img class="auth-provider__yandex-image" src="{{ yandex_button }}"
+                     alt="{{ yandex_label }}" width="228" height="44">
+            </a>
+        </li>
+    {% else %}
+        {% trans "Sign in" as provider_display %}
         <li>
             <a class="auth-provider socialaccount_provider {{ provider.id }}" title="{{ provider_display }}"
                href="{% provider_login_url provider.id process=process scope=scope auth_params=auth_params %}">
-                <span>{% if signup_mode %}{% blocktrans with provider_name=provider_display %}Sign up with {{ provider_name }}{% endblocktrans %}{% else %}{% blocktrans with provider_name=provider_display %}Sign in with {{ provider_name }}{% endblocktrans %}{% endif %}</span>
+                <span>{% blocktrans with provider_name=provider_display %}Sign in with {{ provider_name }}{% endblocktrans %}</span>
             </a>
         </li>
     {% endif %}

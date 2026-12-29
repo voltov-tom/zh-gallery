@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:37+0400\n"
+"POT-Creation-Date: 2026-12-29 13:24+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -167,7 +167,7 @@ msgid "Sign In"
 msgstr "Вход"
 
 #: core/templates/core/base.html:107 templates/account/signup.html:5
-#: templates/account/signup.html:9 templates/account/signup.html:73
+#: templates/account/signup.html:9 templates/account/signup.html:77
 #: templates/socialaccount/signup.html:5 templates/socialaccount/signup.html:9
 msgid "Sign Up"
 msgstr "Регистрация"
@@ -179,7 +179,7 @@ msgid "Terms and Conditions"
 msgstr "Условия и положения"
 
 #: core/templates/core/base.html:128 core/templates/core/privacy_policy.html:4
-#: core/templates/core/privacy_policy.html:7 templates/account/signup.html:43
+#: core/templates/core/privacy_policy.html:7 templates/account/signup.html:47
 #: templates/socialaccount/signup.html:37
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
@@ -698,12 +698,16 @@ msgstr "Ваш пароль изменён."
 msgid "Set Password"
 msgstr "Установить пароль"
 
-#: templates/account/signup.html:41 templates/socialaccount/signup.html:35
+#: templates/account/signup.html:22
+msgid "First visit? The Yandex button will create an account."
+msgstr "Впервые здесь? Кнопка Яндекса создаст аккаунт."
+
+#: templates/account/signup.html:45 templates/socialaccount/signup.html:35
 #: userprofile/forms.py:65
 msgid "I agree to the processing of personal data"
 msgstr "Я согласен на обработку персональных данных"
 
-#: templates/account/signup.html:78 templates/socialaccount/signup.html:73
+#: templates/account/signup.html:82 templates/socialaccount/signup.html:73
 #, python-format
 msgid ""
 "Already have an account? Then please <a href=\"%(login_url)s\">sign in</a>."
@@ -801,7 +805,6 @@ msgstr ""
 
 #: templates/socialaccount/connections.html:32
 #: templates/socialaccount/login.html:9 templates/socialaccount/signup.html:11
-#: templates/socialaccount/snippets/provider_list.html:17
 msgid "Yandex"
 msgstr "Яндекс"
 
@@ -901,17 +904,15 @@ msgstr ""
 msgid "Create account"
 msgstr "Создать аккаунт"
 
-#: templates/socialaccount/snippets/provider_list.html:20
+#: templates/socialaccount/snippets/provider_list.html:19
+msgid "Sign in with Yandex ID"
+msgstr "Войти с Яндекс ID"
+
+#: templates/socialaccount/snippets/provider_list.html:34
 msgid "Sign in"
 msgstr "Вход"
 
-#: templates/socialaccount/snippets/provider_list.html:28
-#, python-format
-#| msgid "Sign in with %(provider_name)s"
-msgid "Sign up with %(provider_name)s"
-msgstr "Зарегистрироваться через %(provider_name)s"
-
-#: templates/socialaccount/snippets/provider_list.html:28
+#: templates/socialaccount/snippets/provider_list.html:38
 #, python-format
 msgid "Sign in with %(provider_name)s"
 msgstr "Войти через %(provider_name)s"
@@ -1028,6 +1029,10 @@ msgstr "Вам понравилось"
 #: userprofile/templates/userprofile/parts/profile.html:91
 msgid "Total user's liked items"
 msgstr "Всего понравившихся работ"
+
+#, python-format
+#~ msgid "Sign up with %(provider_name)s"
+#~ msgstr "Зарегистрироваться через %(provider_name)s"
 
 #~ msgid "Username must be Alphanumeric"
 #~ msgstr "Имя пользователя может содержать только латиницу и цифры"
