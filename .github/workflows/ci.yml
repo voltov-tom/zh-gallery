@@ -36,10 +36,15 @@ jobs:
       - name: pip-audit (CVE в зависимостях)
         run: |
           pip install -q pip-audit
+          # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow <= 13.0.0, ImageMath
+          # INT32_MIN / -1. Исправления в Pillow ещё нет (29.12.2026), поэтому
+          # игнорируем ровно эту уязвимость: ImageMath в проекте не используется,
+          # а картинки загружает только админ. Убрать, когда выйдет Pillow с фиксом.
+          IGNORE="--ignore-vuln CVE-2026-137940"
           # база тянется из сети: сетевые сбои ретраим, найденные CVE — нет
           set +e
           for attempt in 1 2 3; do
-            pip-audit -r requirements.txt
+            pip-audit -r requirements.txt $IGNORE
             status=$?
             [ "$status" -eq 0 ] && exit 0
             if [ "$status" -eq 1 ]; then
