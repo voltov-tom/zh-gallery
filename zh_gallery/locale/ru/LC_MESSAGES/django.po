@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:05+0400\n"
+"POT-Creation-Date: 2026-12-29 11:37+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -131,7 +131,7 @@ msgid "about page"
 msgstr "Страница «О проекте»"
 
 #: core/templates/core/about.html:4 core/templates/core/about.html:7
-#: core/templates/core/base.html:83 core/templates/core/base.html:124
+#: core/templates/core/base.html:84 core/templates/core/base.html:125
 msgid "ABOUT"
 msgstr "О САЙТЕ"
 
@@ -143,22 +143,22 @@ msgstr "Немного о zh-gallery"
 msgid "About the project"
 msgstr "О проекте"
 
-#: core/templates/core/base.html:90
+#: core/templates/core/base.html:91
 msgid "Welcome,"
 msgstr "Добро пожаловать,"
 
-#: core/templates/core/base.html:92
+#: core/templates/core/base.html:93
 #: userprofile/templates/userprofile/my_account.html:4
 #: userprofile/templates/userprofile/my_account.html:7
 msgid "My account"
 msgstr "Личный кабинет"
 
-#: core/templates/core/base.html:95
+#: core/templates/core/base.html:96
 #: userprofile/templates/userprofile/parts/profile.html:14
 msgid "Log out"
 msgstr "Выйти"
 
-#: core/templates/core/base.html:103 templates/account/login.html:6
+#: core/templates/core/base.html:104 templates/account/login.html:6
 #: templates/account/login.html:10 templates/account/login.html:60
 #: templates/account/signup_closed.html:17
 #: templates/socialaccount/authentication_error.html:5
@@ -166,29 +166,29 @@ msgstr "Выйти"
 msgid "Sign In"
 msgstr "Вход"
 
-#: core/templates/core/base.html:106 templates/account/signup.html:5
-#: templates/account/signup.html:9 templates/account/signup.html:62
+#: core/templates/core/base.html:107 templates/account/signup.html:5
+#: templates/account/signup.html:9 templates/account/signup.html:73
 #: templates/socialaccount/signup.html:5 templates/socialaccount/signup.html:9
 msgid "Sign Up"
 msgstr "Регистрация"
 
-#: core/templates/core/base.html:126
+#: core/templates/core/base.html:127
 #: core/templates/core/terms_and_conditions.html:4
 #: core/templates/core/terms_and_conditions.html:7
 msgid "Terms and Conditions"
 msgstr "Условия и положения"
 
-#: core/templates/core/base.html:127 core/templates/core/privacy_policy.html:4
-#: core/templates/core/privacy_policy.html:7 templates/account/signup.html:32
+#: core/templates/core/base.html:128 core/templates/core/privacy_policy.html:4
+#: core/templates/core/privacy_policy.html:7 templates/account/signup.html:43
 #: templates/socialaccount/signup.html:37
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
 
-#: core/templates/core/base.html:129
+#: core/templates/core/base.html:130
 msgid "Social links"
 msgstr "Соцсети"
 
-#: core/templates/core/base.html:137
+#: core/templates/core/base.html:138
 msgid "Go to top"
 msgstr "Наверх"
 
@@ -598,7 +598,7 @@ msgstr ""
 "Ссылка подтверждения устарела или недействительна. <a "
 "href=\"%(email_url)s\">Запросите новое письмо</a>."
 
-#: templates/account/login.html:20
+#: templates/account/login.html:20 templates/account/signup.html:19
 msgid "or"
 msgstr "или"
 
@@ -698,12 +698,12 @@ msgstr "Ваш пароль изменён."
 msgid "Set Password"
 msgstr "Установить пароль"
 
-#: templates/account/signup.html:30 templates/socialaccount/signup.html:35
+#: templates/account/signup.html:41 templates/socialaccount/signup.html:35
 #: userprofile/forms.py:65
 msgid "I agree to the processing of personal data"
 msgstr "Я согласен на обработку персональных данных"
 
-#: templates/account/signup.html:67 templates/socialaccount/signup.html:73
+#: templates/account/signup.html:78 templates/socialaccount/signup.html:73
 #, python-format
 msgid ""
 "Already have an account? Then please <a href=\"%(login_url)s\">sign in</a>."
@@ -904,6 +904,12 @@ msgstr "Создать аккаунт"
 #: templates/socialaccount/snippets/provider_list.html:20
 msgid "Sign in"
 msgstr "Вход"
+
+#: templates/socialaccount/snippets/provider_list.html:28
+#, python-format
+#| msgid "Sign in with %(provider_name)s"
+msgid "Sign up with %(provider_name)s"
+msgstr "Зарегистрироваться через %(provider_name)s"
 
 #: templates/socialaccount/snippets/provider_list.html:28
 #, python-format

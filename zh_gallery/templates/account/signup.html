@@ -1,12 +1,23 @@
 {% extends "core/base.html" %}
 
-{% load i18n %}
+{% load i18n socialaccount %}
 
 {% block title %}{% trans "Sign Up" %} — Zh-gallery{% endblock title %}
 
 {% block content %}
     <div class="column is-6 is-offset-3">
         <h1 class="subtitle has-text-centered">{% trans "Sign Up" %}</h1>
+
+        {% get_providers as socialaccount_providers %}
+        {% if socialaccount_providers %}
+            <div class="auth-providers">
+                <ul class="socialaccount_providers">
+                    {% include "socialaccount/snippets/provider_list.html" with process="login" signup_mode=True %}
+                </ul>
+            </div>
+
+            <div class="auth-divider"><span>{% trans 'or' %}</span></div>
+        {% endif %}
 
         <form class="signup auth-form" id="signup_form" method="post" action="{% url 'account_signup' %}">
             {% csrf_token %}

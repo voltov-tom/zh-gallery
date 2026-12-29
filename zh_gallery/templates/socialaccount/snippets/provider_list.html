@@ -25,7 +25,7 @@
                 {% if provider_icon %}
                     <img class="auth-provider__icon" src="{{ provider_icon }}" alt="" width="20" height="20">
                 {% endif %}
-                <span>{% blocktrans with provider_name=provider_display %}Sign in with {{ provider_name }}{% endblocktrans %}</span>
+                <span>{% if signup_mode %}{% blocktrans with provider_name=provider_display %}Sign up with {{ provider_name }}{% endblocktrans %}{% else %}{% blocktrans with provider_name=provider_display %}Sign in with {{ provider_name }}{% endblocktrans %}{% endif %}</span>
             </a>
         </li>
     {% endif %}

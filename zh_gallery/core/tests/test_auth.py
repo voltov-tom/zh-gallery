@@ -504,3 +504,14 @@ def test_signup_rate_limit_returns_styled_page(client, settings):
     assert response.status_code == 429
     assert "Слишком много запросов".encode() in response.content
     assert b"auth-page" in response.content
+
+
+@pytest.mark.django_db
+def test_signup_page_offers_yandex_signup(client, social_apps):
+    """На странице регистрации тоже должна быть кнопка Яндекса, а не только на входе."""
+    response = client.get(reverse("account_signup"))
+
+    assert response.status_code == 200
+    assert b"socialaccount_provider yandex" in response.content
+    assert "Зарегистрироваться через Яндекс".encode() in response.content
+    assert "Войти через Яндекс".encode() not in response.content
